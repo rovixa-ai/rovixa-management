@@ -91,10 +91,9 @@ const App = {
 
             }
 
-            // 4. Inisialisasi sinkronisasi background & antrian syncQueue
-            Sync.init();
-
-            // 5. Jalankan Incoming Sync dan tunggu sampai selesai
+            // 4. Jalankan Incoming Sync terlebih dahulu.
+            // Tunggu sampai proses server → lokal selesai sebelum
+            // Outgoing Sync mulai membaca dan mengirim syncQueue.
             if (navigator.onLine) {
 
                 try {
@@ -118,6 +117,10 @@ const App = {
                 }
 
             }
+
+            // 5. Mulai Outgoing Sync setelah Incoming Sync selesai.
+            // Sync.init() menjalankan process() otomatis di background.
+            Sync.init();
 
             Loading.update(
                 "Memeriksa sesi pengguna...",
