@@ -8,74 +8,167 @@ const Download = {
 
         try {
 
-            if (typeof DB === "undefined") {
+            if (
+                typeof DB === "undefined" ||
+                !DB.instance
+            ) {
                 return false;
             }
 
-            // 1. Periksa penanda bootstrap selesai
+            // 1. Pastikan bootstrap pernah selesai dengan timestamp valid.
             const lastBootstrap =
                 await DB.get(
                     "config",
                     "lastBootstrap"
                 );
 
-            if (!lastBootstrap || !lastBootstrap.value) {
+            if (
+                !lastBootstrap ||
+                !lastBootstrap.value ||
+                !Number.isFinite(
+                    Date.parse(lastBootstrap.value)
+                )
+            ) {
                 return false;
             }
 
-            // 2. Periksa ketersediaan pengguna lokal untuk login / autentikasi
+            // 2. Pastikan seluruh object store wajib tersedia.
+            // Store transaksi boleh kosong pada instalasi baru.
+            const requiredStores = [
+                "barang",
+                "satuan",
+                "pembelian",
+                "detailPembelian",
+                "penjualan",
+                "detailPenjualan",
+                "pembayaranPenjualan",
+                "pembayaranPembelian",
+                "stokAdjustment",
+                "expense",
+                "syncQueue",
+                "config",
+                "users"
+            ];
+
+            for (const storeName of requiredStores) {
+
+                if (
+                    !DB.instance.objectStoreNames.contains(
+                        storeName
+                    )
+                ) {
+                    return false;
+                }
+
+            }
+
+            // 3. Pastikan struktur primary key store sesuai skema aplikasi.
+            const expectedKeyPaths = {
+                barang: "kode",
+                satuan: "id",
+                pembelian: "id",
+                detailPembelian: null,
+                penjualan: "id",
+                detailPenjualan: null,
+                pembayaranPenjualan: null,
+                pembayaranPembelian: "id",
+                stokAdjustment: "id",
+                expense: "id",
+                syncQueue: "id",
+                config: "key",
+                users: "id"
+            };
+
+            const schemaTransaction =
+                DB.instance.transaction(
+                    requiredStores,
+                    "readonly"
+                );
+
+            for (const [storeName, expectedKeyPath] of Object.entries(expectedKeyPaths)) {
+
+                const actualKeyPath =
+                    schemaTransaction
+                        .objectStore(storeName)
+                        .keyPath;
+
+                if (actualKeyPath !== expectedKeyPath) {
+                    return false;
+                }
+
+            }
+
+            // 4. Pastikan data pengguna tersedia untuk autentikasi.
             const users =
                 await DB.getAll(
                     "users"
                 );
 
-            if (!Array.isArray(users) || users.length === 0) {
+            if (
+                !Array.isArray(users) ||
+                users.length === 0
+            ) {
                 return false;
             }
 
-            // 3. Periksa ketersediaan konfigurasi toko lokal
+            // 5. Pastikan konfigurasi toko lokal tersedia dan berbentuk object.
             const storeConfig =
                 await DB.get(
                     "config",
                     "storeConfig"
                 );
 
-            if (!storeConfig || !storeConfig.value) {
+            if (
+                !storeConfig ||
+                !storeConfig.value ||
+                typeof storeConfig.value !== "object" ||
+                Array.isArray(storeConfig.value) ||
+                Object.keys(storeConfig.value).length === 0
+            ) {
                 return false;
             }
 
-            // 4. Periksa ketersediaan dan integritas store master
-            const barang =
-                await DB.getAll(
-                    "barang"
-                );
+            // 6. Pastikan data master dapat dibaca.
+            const [barang, satuan] =
+                await Promise.all([
+                    DB.getAll("barang"),
+                    DB.getAll("satuan")
+                ]);
 
-            const satuan =
-                await DB.getAll(
-                    "satuan"
-                );
-
-            if (!Array.isArray(barang) || !Array.isArray(satuan)) {
+            if (
+                !Array.isArray(barang) ||
+                !Array.isArray(satuan)
+            ) {
                 return false;
             }
 
-            // 5. Periksa ketersediaan store transaksi
-            const penjualan =
-                await DB.getAll(
-                    "penjualan"
-                );
+            // 7. Pastikan konfigurasi database aktif valid untuk ketiga modul.
+            const salesDatabase =
+                DatabaseConfig.getActiveDatabase();
 
-            const pembelian =
-                await DB.getAll(
-                    "pembelian"
-                );
+            const purchaseDatabase =
+                PembelianDatabaseConfig.getActiveDatabase();
 
-            const expense =
-                await DB.getAll(
-                    "expense"
-                );
+            const expenseDatabase =
+                ExpenseDatabaseConfig.getActiveDatabase();
 
-            if (!Array.isArray(penjualan) || !Array.isArray(pembelian) || !Array.isArray(expense)) {
+            const validYear = year =>
+                Number.isInteger(Number(year)) &&
+                Number(year) >= 2000 &&
+                Number(year) <= 2100;
+
+            if (
+                !validYear(salesDatabase.year) ||
+                !salesDatabase.penjualan ||
+                !salesDatabase.detailPenjualan ||
+                !salesDatabase.pembayaran ||
+                !validYear(purchaseDatabase.year) ||
+                !purchaseDatabase.pembelian ||
+                !purchaseDatabase.detailPembelian ||
+                !purchaseDatabase.pembayaran ||
+                !validYear(expenseDatabase.year) ||
+                !expenseDatabase.expense
+            ) {
                 return false;
             }
 
