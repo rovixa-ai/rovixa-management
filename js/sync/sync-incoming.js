@@ -231,23 +231,38 @@ const IncomingSync = {
 
     async applyChanges(data) {
 
-        await Promise.all([
+        /*
+         * PROSES BERURUTAN
+         *
+         * Jangan menjalankan seluruh modul secara paralel.
+         * Jika satu modul gagal, modul setelahnya tidak dijalankan
+         * dan checkpoint tidak akan maju.
+         *
+         * Modul yang sudah berhasil harus aman diproses ulang:
+         * - Data master, user, header, expense, adjustment:
+         *   menggunakan bulkPut berdasarkan primary key.
+         * - Detail dan pembayaran:
+         *   memeriksa signature sebelum bulkAdd.
+         * - Store config:
+         *   disimpan sebagai satu konfigurasi lokal.
+         *
+         * Dengan demikian, sync berikutnya dapat mengulang batch
+         * dari checkpoint lama tanpa membuat data duplikat.
+         */
 
-            this.applyMasterChanges(data),
+        await this.applyMasterChanges(data);
 
-            this.applyUserChanges(data),
+        await this.applyUserChanges(data);
 
-            this.applyPenjualanChanges(data),
+        await this.applyPenjualanChanges(data);
 
-            this.applyPembelianChanges(data),
+        await this.applyPembelianChanges(data);
 
-            this.applyExpenseChanges(data),
+        await this.applyExpenseChanges(data);
 
-            this.applyStokAdjustmentChanges(data),
+        await this.applyStokAdjustmentChanges(data);
 
-            this.applyStoreConfigChanges(data)
-
-        ]);
+        await this.applyStoreConfigChanges(data);
 
     },
 
