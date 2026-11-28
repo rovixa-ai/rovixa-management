@@ -276,6 +276,9 @@ Object.assign(LaporanPembelian, {
 
                             hutang:
                                 Number(
+                                    payment.kembalian
+                                ) ||
+                                Number(
                                     payment.hutang
                                 ) || 0
 
