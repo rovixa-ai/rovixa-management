@@ -241,7 +241,7 @@ const IncomingSync = {
     async backfillPembelianHutang(database) {
 
         const markerKey =
-            "pembelianHutangBackfill_" +
+            "pembelianHutangBackfill_v2_" +
             String(database.year);
 
         try {
