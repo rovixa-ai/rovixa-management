@@ -167,6 +167,10 @@ const IncomingSync = {
 
             await this.applyChanges(data);
 
+            await this.backfillPembelianHutang(
+                purchaseDatabase
+            );
+
             await DB.put(
                 "config",
                 {
@@ -228,6 +232,120 @@ const IncomingSync = {
        APPLY SERVER CHANGES
        PARALLEL MODULE PROCESSING
     ====================================== */
+
+    /* ======================================
+       BACKFILL HUTANG PEMBELIAN
+       SATU KALI PER TAHUN DATABASE
+    ====================================== */
+
+    async backfillPembelianHutang(database) {
+
+        const markerKey =
+            "pembelianHutangBackfill_" +
+            String(database.year);
+
+        try {
+
+            const marker =
+                await DB.get(
+                    "config",
+                    markerKey
+                );
+
+            if (marker && marker.value) {
+                return;
+            }
+
+            const localPayments =
+                await DB.getAll(
+                    "pembayaranPembelian"
+                ) || [];
+
+            const needsBackfill =
+                localPayments.some(
+                    payment =>
+                        !Object.prototype.hasOwnProperty.call(
+                            payment || {},
+                            "hutang"
+                        )
+                );
+
+            if (!needsBackfill) {
+
+                await DB.put(
+                    "config",
+                    {
+                        key: markerKey,
+                        value: new Date().toISOString()
+                    }
+                );
+
+                return;
+
+            }
+
+            const response =
+                await API.getDownloadPembelian(
+                    database
+                );
+
+            if (
+                !response ||
+                response.success !== true
+            ) {
+                return;
+            }
+
+            const serverPayments =
+                Array.isArray(
+                    response.data?.pembayaranPembelian
+                )
+                    ? response.data.pembayaranPembelian
+                    : [];
+
+            const paymentRows =
+                serverPayments
+                    .filter(
+                        payment =>
+                            payment &&
+                            payment.id
+                    )
+                    .map(
+                        payment =>
+                            this.normalizePembelianPayment(
+                                payment
+                            )
+                    );
+
+            if (paymentRows.length > 0) {
+
+                await DB.bulkPut(
+                    "pembayaranPembelian",
+                    paymentRows
+                );
+
+            }
+
+            await DB.put(
+                "config",
+                {
+                    key: markerKey,
+                    value: new Date().toISOString()
+                }
+            );
+
+        }
+        catch (error) {
+
+            console.warn(
+                "Backfill hutang pembelian belum berhasil:",
+                error.message || error
+            );
+
+        }
+
+    },
+
 
     async applyChanges(data) {
 
