@@ -91,7 +91,7 @@ const PembelianTransaksiModalMobileRender = {
                             </span>
 
                             <strong class="pembelian-transaksi-modal-hutang">
-                                \${PembelianTransaksiModal.money(
+                                ${PembelianTransaksiModal.money(
                                     PembelianTransaksiModal.data.reduce(
                                         (total, transaction) =>
                                             total + (Number(transaction.hutang) || 0),
@@ -282,7 +282,7 @@ const PembelianTransaksiModalMobileRender = {
                                                             </td>
 
                                                             <td class="pembelian-transaksi-modal-hutang">
-                                                                \${PembelianTransaksiModal.money(transaction.hutang || 0)}
+                                                                ${PembelianTransaksiModal.money(transaction.hutang || 0)}
                                                             </td>
 
                                                         </tr>
