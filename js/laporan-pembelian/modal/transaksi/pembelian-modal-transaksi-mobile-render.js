@@ -84,6 +84,24 @@ const PembelianTransaksiModalMobileRender = {
 
                         </div>
 
+                        <div>
+
+                            <span>
+                                Total Hutang
+                            </span>
+
+                            <strong class="pembelian-transaksi-modal-hutang">
+                                \${PembelianTransaksiModal.money(
+                                    PembelianTransaksiModal.data.reduce(
+                                        (total, transaction) =>
+                                            total + (Number(transaction.hutang) || 0),
+                                        0
+                                    )
+                                )}
+                            </strong>
+
+                        </div>
+
                     </div>
 
 
@@ -162,6 +180,10 @@ const PembelianTransaksiModalMobileRender = {
 
                                         <th>
                                             Total
+                                        </th>
+
+                                        <th>
+                                            Hutang
                                         </th>
 
                                     </tr>
@@ -259,6 +281,10 @@ const PembelianTransaksiModalMobileRender = {
 
                                                             </td>
 
+                                                            <td class="pembelian-transaksi-modal-hutang">
+                                                                \${PembelianTransaksiModal.money(transaction.hutang || 0)}
+                                                            </td>
+
                                                         </tr>
 
                                                     `
@@ -272,7 +298,7 @@ const PembelianTransaksiModalMobileRender = {
                                                 <tr>
 
                                                     <td
-                                                        colspan="7"
+                                                        colspan="8"
                                                         class="pembelian-transaksi-modal-empty"
                                                     >
                                                         Tidak ada transaksi.
