@@ -620,6 +620,11 @@ const PembelianLaporanModal = {
                             kembalian:
                                 Number(
                                     payment.kembalian
+                                ) || 0,
+
+                            hutang:
+                                Number(
+                                    payment.hutang
                                 ) || 0
 
                         });
@@ -713,6 +718,13 @@ const PembelianLaporanModal = {
 
                                 payments:
                                     payments,
+
+                                hutang:
+                                    payments.reduce(
+                                        (total, payment) =>
+                                            total + (Number(payment.hutang) || 0),
+                                        0
+                                    ),
 
                                 jam:
                                     row.jam ||
@@ -1023,6 +1035,9 @@ const PembelianLaporanModal = {
         let totalPayment =
             0;
 
+        let totalHutang =
+            0;
+
 
         transactions.forEach(
             row => {
@@ -1063,6 +1078,10 @@ const PembelianLaporanModal = {
                     Number(
                         row.total
                     ) || 0;
+
+
+                totalHutang +=
+                    Number(row.hutang) || 0;
 
 
                 const payments =
@@ -1202,6 +1221,9 @@ const PembelianLaporanModal = {
                             total:
                                 0,
 
+                            hutang:
+                                0,
+
                             transactions:
                                 []
 
@@ -1237,6 +1259,9 @@ const PembelianLaporanModal = {
                     Number(
                         row.total
                     ) || 0;
+
+                day.hutang +=
+                    Number(row.hutang) || 0;
 
 
                 day.transactions.push(
@@ -1310,7 +1335,10 @@ const PembelianLaporanModal = {
                     transfer,
 
                 totalPayment:
-                    totalPayment
+                    totalPayment,
+
+                totalHutang:
+                    totalHutang
 
             },
 
@@ -1418,6 +1446,13 @@ const PembelianLaporanModal = {
             )
         );
 
+        this.setText(
+            "pembelianLaporanModalTotalHutang",
+            this.money(
+                summary.totalHutang
+            )
+        );
+
     },
 
 
@@ -1474,7 +1509,7 @@ const daily =
                 <tr>
 
                     <td
-                        colspan="4"
+                        colspan="5"
                         class="pembelian-laporan-modal-empty"
                     >
                         Tidak ada transaksi.
@@ -1522,6 +1557,10 @@ const daily =
                                     )}
                                 </strong>
 
+                            </td>
+
+                            <td class="pembelian-laporan-modal-hutang">
+                                \${this.money(row.hutang || 0)}
                             </td>
 
                             <td>
