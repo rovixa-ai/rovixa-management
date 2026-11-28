@@ -469,6 +469,7 @@ const PembelianDetailModalDesktopRender = {
                                     <th>Metode</th>
                                     <th>Nominal</th>
                                     <th>Kembalian</th>
+                                    <th>Hutang</th>
 
                                 </tr>
 
@@ -525,6 +526,9 @@ const PembelianDetailModalDesktopRender = {
                                                                 payment.kembalian
                                                             )}
                                                         </td>
+                                                        <td class="pembelian-detail-modal-hutang">
+                                                            ${modal.money(payment.hutang || 0)}
+                                                        </td>
 
                                                     </tr>
 
@@ -539,7 +543,7 @@ const PembelianDetailModalDesktopRender = {
                                             <tr>
 
                                                 <td
-                                                    colspan="4"
+                                                    colspan="5"
                                                     class="
                                                         pembelian-detail-modal-empty
                                                     "
