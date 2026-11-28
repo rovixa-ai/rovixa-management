@@ -344,7 +344,7 @@ const PembelianLaporanModalMobileRender = {
                                         <tr>
 
                                             <td
-                                                colspan="8"
+                                                colspan="5"
                                                 class="pembelian-laporan-modal-empty"
                                             >
                                                 Tidak ada data
