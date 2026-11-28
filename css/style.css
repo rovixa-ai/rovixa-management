@@ -262,3 +262,45 @@ button {
 
  
 }
+
+/* ======================================
+   PEMBELIAN HUTANG
+====================================== */
+
+.laporan-pembelian .laporan-hutang-label,
+.pembelian-laporan-modal .laporan-hutang-label {
+    margin-top: 3px;
+    color: #b91c1c;
+}
+
+.laporan-pembelian .laporan-hutang-value,
+.pembelian-laporan-modal .laporan-hutang-value,
+.pembelian-laporan-modal-hutang,
+.pembelian-transaksi-modal-hutang,
+.pembelian-detail-modal-hutang,
+.pembelian-detail-modal-hutang-info strong {
+    color: #dc2626 !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.pembelian-detail-modal-hutang-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fff7f7;
+}
+
+.pembelian-detail-modal-hutang-info span {
+    color: #b91c1c;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.pembelian-detail-modal-hutang-info strong {
+    font-size: 13px;
+}
