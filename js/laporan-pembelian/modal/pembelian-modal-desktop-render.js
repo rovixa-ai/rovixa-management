@@ -267,6 +267,17 @@ const PembelianLaporanModalDesktopRender = {
                                 >
                                     Rp 0
                                 </strong>
+
+                                <span class="laporan-hutang-label">
+                                    Hutang
+                                </span>
+
+                                <strong
+                                    id="pembelianLaporanModalTotalHutang"
+                                    class="laporan-hutang-value"
+                                >
+                                    Rp 0
+                                </strong>
                             </div>
 
                         </div>
@@ -320,6 +331,10 @@ const PembelianLaporanModalDesktopRender = {
 
                                             <th>
                                                 Subtotal
+                                            </th>
+
+                                            <th>
+                                                Hutang
                                             </th>
 
                                             <th>
