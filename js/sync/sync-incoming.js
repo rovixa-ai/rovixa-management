@@ -267,6 +267,10 @@ const IncomingSync = {
                         !Object.prototype.hasOwnProperty.call(
                             payment || {},
                             "hutang"
+                        ) ||
+                        (
+                            Number(payment?.hutang) === 0 &&
+                            Number(payment?.kembalian) > 0
                         )
                 );
 
@@ -1544,7 +1548,8 @@ async applyStokAdjustmentChanges(data) {
             String(pembayaran.id || ""),
             String(pembayaran.metode || ""),
             Number(pembayaran.nominal || 0),
-            Number(pembayaran.kembalian || 0)
+            Number(pembayaran.kembalian || 0),
+            Number(pembayaran.hutang ?? pembayaran.kembalian ?? 0)
 
         ]);
 
@@ -1562,7 +1567,11 @@ async applyStokAdjustmentChanges(data) {
             id: pembayaran.id,
             metode: pembayaran.metode,
             nominal: pembayaran.nominal,
-            kembalian: pembayaran.kembalian
+            kembalian: pembayaran.kembalian,
+            hutang:
+                Number(
+                    pembayaran.hutang ?? pembayaran.kembalian ?? 0
+                ) || 0
 
         };
 
