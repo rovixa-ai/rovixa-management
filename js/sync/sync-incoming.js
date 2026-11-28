@@ -968,25 +968,16 @@ const IncomingSync = {
                     continue;
                 }
 
-                const signature =
-                    this.createPembelianPaymentSignature(pembayaran);
-
-                if (existingPembayaran.has(signature)) {
-                    continue;
-                }
-
                 pembayaranRows.push(
                     this.normalizePembelianPayment(pembayaran)
                 );
-
-                existingPembayaran.add(signature);
 
             }
 
             if (pembayaranRows.length > 0) {
 
                 tasks.push(
-                    DB.bulkAdd(
+                    DB.bulkPut(
                         "pembayaranPembelian",
                         pembayaranRows
                     )
@@ -1364,7 +1355,8 @@ async applyStokAdjustmentChanges(data) {
             id: pembayaran.id,
             metode: pembayaran.metode,
             nominal: pembayaran.nominal,
-            kembalian: pembayaran.kembalian
+            kembalian: pembayaran.kembalian,
+            hutang: Number(pembayaran.hutang) || 0
 
         };
 
