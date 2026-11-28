@@ -256,6 +256,17 @@ const PembelianLaporanModalMobileRender = {
                                 >
                                     Rp 0
                                 </strong>
+
+                                <span class="laporan-hutang-label">
+                                    Hutang
+                                </span>
+
+                                <strong
+                                    id="pembelianLaporanModalTotalHutang"
+                                    class="laporan-hutang-value"
+                                >
+                                    Rp 0
+                                </strong>
                             </div>
 
                         </div>
@@ -309,6 +320,10 @@ const PembelianLaporanModalMobileRender = {
 
                                             <th>
                                                 Subtotal
+                                            </th>
+
+                                            <th>
+                                                Hutang
                                             </th>
 
                                             <th>
