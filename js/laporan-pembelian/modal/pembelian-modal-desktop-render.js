@@ -326,7 +326,7 @@ const PembelianLaporanModalDesktopRender = {
                                             </th>
 
                                             <th>
-                                                Supplier
+                                                Transaksi
                                             </th>
 
                                             <th>
@@ -355,7 +355,7 @@ const PembelianLaporanModalDesktopRender = {
                                         <tr>
 
                                             <td
-                                                colspan="8"
+                                                colspan="5"
                                                 class="pembelian-laporan-modal-empty"
                                             >
                                                 Tidak ada data
