@@ -43,7 +43,7 @@ const daily =
             tbody.innerHTML = `
                 <tr>
                     <td
-                        colspan="4"
+                        colspan="5"
                         class="laporan-empty"
                     >
                         Tidak ada transaksi.
@@ -87,6 +87,10 @@ const daily =
                                     )}
                                 </strong>
 
+                            </td>
+
+                            <td class="laporan-hutang-value">
+                                \${this.money(row.hutang || 0)}
                             </td>
 
                             <td>
