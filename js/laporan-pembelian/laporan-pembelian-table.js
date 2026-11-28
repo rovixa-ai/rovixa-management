@@ -90,7 +90,7 @@ const daily =
                             </td>
 
                             <td class="laporan-hutang-value">
-                                \${this.money(row.hutang || 0)}
+                                ${this.money(row.hutang || 0)}
                             </td>
 
                             <td>
