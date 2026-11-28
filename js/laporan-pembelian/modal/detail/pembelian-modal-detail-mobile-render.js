@@ -506,6 +506,7 @@ const PembelianDetailModalMobileRender = {
                                     <th>
                                         Kembalian
                                     </th>
+                                    <th>Hutang</th>
 
                                 </tr>
 
@@ -564,6 +565,9 @@ const PembelianDetailModalMobileRender = {
                                                                 payment.kembalian
                                                             )}
                                                         </td>
+                                                        <td class="pembelian-detail-modal-hutang">
+                                                            ${PembelianDetailModal.money(payment.hutang || 0)}
+                                                        </td>
 
                                                     </tr>
 
@@ -578,7 +582,7 @@ const PembelianDetailModalMobileRender = {
                                             <tr>
 
                                                 <td
-                                                    colspan="4"
+                                                    colspan="5"
                                                     class="
                                                         pembelian-detail-modal-empty
                                                     "
