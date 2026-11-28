@@ -130,6 +130,11 @@ const PembelianDetailModalMobileRender = {
 
                     </div>
 
+                    <div class="pembelian-detail-modal-hutang-info">
+                        <span>Hutang</span>
+                        <strong>${PembelianDetailModal.money(PembelianDetailModal.data.hutang || 0)}</strong>
+                    </div>
+
                 </div>
 
 
@@ -407,6 +412,11 @@ const PembelianDetailModalMobileRender = {
 
                     </div>
 
+
+                    <div class="pembelian-detail-modal-hutang-info">
+                        <span>Hutang</span>
+                        <strong>${PembelianDetailModal.money(PembelianDetailModal.data.hutang || 0)}</strong>
+                    </div>
 
                     <div
                         class="
