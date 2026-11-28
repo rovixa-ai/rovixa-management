@@ -272,6 +272,11 @@ Object.assign(LaporanPembelian, {
                             kembalian:
                                 Number(
                                     payment.kembalian
+                                ) || 0,
+
+                            hutang:
+                                Number(
+                                    payment.hutang
                                 ) || 0
 
                         });
@@ -448,6 +453,14 @@ Object.assign(LaporanPembelian, {
                                         id
                                     ) || [],
 
+                                hutang:
+                                    (pembayaranMap.get(id) || [])
+                                        .reduce(
+                                            (total, payment) =>
+                                                total + (Number(payment.hutang) || 0),
+                                            0
+                                        ),
+
                                 jam:
                                     isNaN(
                                         date.getTime()
@@ -501,6 +514,9 @@ Object.assign(LaporanPembelian, {
             let totalKartu =
                 0;
 
+            let totalHutang =
+                0;
+
 
             transactions.forEach(
                 transaction => {
@@ -515,6 +531,9 @@ Object.assign(LaporanPembelian, {
 
                     totalPembelian +=
                         transaction.total;
+
+                    totalHutang +=
+                        Number(transaction.hutang) || 0;
 
 
                     transaction.items.forEach(
@@ -634,7 +653,10 @@ Object.assign(LaporanPembelian, {
                     totalKartu,
 
                 totalPayment:
-                    totalPayment
+                    totalPayment,
+
+                totalHutang:
+                    totalHutang
 
             };
 
@@ -701,6 +723,9 @@ Object.assign(LaporanPembelian, {
                                 total:
                                     0,
 
+                                hutang:
+                                    0,
+
                                 transactions:
                                     []
 
@@ -730,6 +755,9 @@ Object.assign(LaporanPembelian, {
 
                     day.total +=
                         transaction.total;
+
+                    day.hutang +=
+                        Number(transaction.hutang) || 0;
 
 
                     day.transactions.push(
