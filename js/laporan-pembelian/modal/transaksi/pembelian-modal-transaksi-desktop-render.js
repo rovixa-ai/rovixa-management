@@ -126,7 +126,7 @@ const data =
                             </span>
 
                             <strong class="pembelian-transaksi-modal-hutang">
-                                \${modal.money(
+                                ${modal.money(
                                     data.reduce(
                                         (total, transaction) =>
                                             total + (Number(transaction.hutang) || 0),
@@ -317,7 +317,7 @@ const data =
                                                             </td>
 
                                                             <td class="pembelian-transaksi-modal-hutang">
-                                                                \${modal.money(transaction.hutang || 0)}
+                                                                ${modal.money(transaction.hutang || 0)}
                                                             </td>
 
                                                         </tr>
