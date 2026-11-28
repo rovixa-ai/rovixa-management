@@ -936,19 +936,6 @@ const IncomingSync = {
 
         if (hasPembayaran) {
 
-            const localPembayaranPembelian =
-                await DB.getAll("pembayaranPembelian");
-
-            const existingPembayaran = new Set();
-
-            for (const pembayaran of localPembayaranPembelian || []) {
-
-                existingPembayaran.add(
-                    this.createPembelianPaymentSignature(pembayaran)
-                );
-
-            }
-
             const pembayaranRows = [];
 
             for (const pembayaran of data.pembayaranPembelian) {
