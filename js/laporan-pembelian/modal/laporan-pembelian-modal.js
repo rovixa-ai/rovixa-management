@@ -1560,7 +1560,7 @@ const daily =
                             </td>
 
                             <td class="pembelian-laporan-modal-hutang">
-                                \${this.money(row.hutang || 0)}
+                                ${this.money(row.hutang || 0)}
                             </td>
 
                             <td>
