@@ -130,12 +130,7 @@ const PembelianDetailModalMobileRender = {
 
                     </div>
 
-                    <div class="pembelian-detail-modal-hutang-info">
-                        <span>Ringkasan Hutang</span>
-                        <strong>${PembelianDetailModal.money(PembelianDetailModal.data.hutang || 0)}</strong>
-                    </div>
-
-                </div>
+</div>
 
 
                 <div
