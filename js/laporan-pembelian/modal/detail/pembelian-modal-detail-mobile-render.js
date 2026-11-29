@@ -133,15 +133,6 @@ const PembelianDetailModalMobileRender = {
                     <div class="pembelian-detail-modal-hutang-info">
                         <span>Ringkasan Hutang</span>
                         <strong>${PembelianDetailModal.money(PembelianDetailModal.data.hutang || 0)}</strong>
-                        ${Number(PembelianDetailModal.data.hutang || 0) > 0 ? `
-                            <button
-                                type="button"
-                                class="pembelian-detail-modal-pay-debt"
-                                data-action="open-debt-payment"
-                            >Bayar Hutang</button>
-                        ` : `
-                            <span class="pembelian-detail-modal-debt-paid">Lunas</span>
-                        `}
                     </div>
 
                 </div>
@@ -425,6 +416,15 @@ const PembelianDetailModalMobileRender = {
                     <div class="pembelian-detail-modal-hutang-info">
                         <span>Hutang</span>
                         <strong>${PembelianDetailModal.money(PembelianDetailModal.data.hutang || 0)}</strong>
+                        ${Number(PembelianDetailModal.data.hutang || 0) > 0 ? `
+                            <button
+                                type="button"
+                                class="pembelian-detail-modal-pay-debt"
+                                data-action="open-debt-payment"
+                            >Bayar Hutang</button>
+                        ` : `
+                            <span class="pembelian-detail-modal-debt-paid">Lunas</span>
+                        `}
                     </div>
 
                     <div
