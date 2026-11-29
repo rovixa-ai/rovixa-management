@@ -131,8 +131,17 @@ const PembelianDetailModalMobileRender = {
                     </div>
 
                     <div class="pembelian-detail-modal-hutang-info">
-                        <span>Hutang</span>
+                        <span>Ringkasan Hutang</span>
                         <strong>${PembelianDetailModal.money(PembelianDetailModal.data.hutang || 0)}</strong>
+                        ${Number(PembelianDetailModal.data.hutang || 0) > 0 ? `
+                            <button
+                                type="button"
+                                class="pembelian-detail-modal-pay-debt"
+                                data-action="open-debt-payment"
+                            >Bayar Hutang</button>
+                        ` : `
+                            <span class="pembelian-detail-modal-debt-paid">Lunas</span>
+                        `}
                     </div>
 
                 </div>
@@ -589,6 +598,65 @@ const PembelianDetailModalMobileRender = {
 
                         </table>
 
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="pembelian-detail-modal-section pembelian-detail-modal-history-section"
+                >
+
+                    <div class="pembelian-detail-modal-section-header">
+                        <div>
+                            <div class="pembelian-detail-modal-section-title">
+                                Riwayat Pembayaran Hutang
+                            </div>
+                            <div class="pembelian-detail-modal-section-subtitle">
+                                Catatan setiap pembayaran hutang
+                            </div>
+                        </div>
+
+                        <div class="pembelian-detail-modal-payment-count">
+                            ${PembelianDetailModal.number(PembelianDetailModal.history.length)}
+                            Riwayat
+                        </div>
+                    </div>
+
+                    <div class="pembelian-detail-modal-table-wrapper">
+                        <table class="pembelian-detail-modal-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Tanggal</th>
+                                    <th>Metode</th>
+                                    <th>Nominal</th>
+                                    <th>Catatan</th>
+                                    <th>Petugas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${PembelianDetailModal.history.length
+                                    ? PembelianDetailModal.history.map((item, index) => `
+                                        <tr>
+                                            <td>${index + 1}</td>
+                                            <td>${PembelianDetailModal.date(item.tanggal || item.createdAt)}</td>
+                                            <td>${PembelianDetailModal.escape(item.metode || "-")}</td>
+                                            <td class="pembelian-detail-modal-money">${PembelianDetailModal.money(item.nominal)}</td>
+                                            <td>${PembelianDetailModal.escape(item.catatan || item.note || "-")}</td>
+                                            <td>${PembelianDetailModal.escape(item.userName || item.user || "-")}</td>
+                                        </tr>
+                                    `).join("")
+                                    : `
+                                        <tr>
+                                            <td colspan="6" class="pembelian-detail-modal-empty">
+                                                Belum ada pembayaran hutang.
+                                            </td>
+                                        </tr>
+                                    `
+                                }
+                            </tbody>
+                        </table>
                     </div>
 
                 </div>
