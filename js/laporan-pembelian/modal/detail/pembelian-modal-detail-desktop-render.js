@@ -137,15 +137,6 @@ const PembelianDetailModalDesktopRender = {
                     <div class="pembelian-detail-modal-hutang-info">
                         <span>Ringkasan Hutang</span>
                         <strong>${modal.money(modal.data?.hutang || 0)}</strong>
-                        ${Number(modal.data?.hutang || 0) > 0 ? `
-                            <button
-                                type="button"
-                                class="pembelian-detail-modal-pay-debt"
-                                data-action="open-debt-payment"
-                            >Bayar Hutang</button>
-                        ` : `
-                            <span class="pembelian-detail-modal-debt-paid">Lunas</span>
-                        `}
                     </div>
 
                 </div>
@@ -399,6 +390,15 @@ const PembelianDetailModalDesktopRender = {
                     <div class="pembelian-detail-modal-hutang-info">
                         <span>Hutang</span>
                         <strong>${modal.money(modal.data?.hutang || 0)}</strong>
+                        ${Number(modal.data?.hutang || 0) > 0 ? `
+                            <button
+                                type="button"
+                                class="pembelian-detail-modal-pay-debt"
+                                data-action="open-debt-payment"
+                            >Bayar Hutang</button>
+                        ` : `
+                            <span class="pembelian-detail-modal-debt-paid">Lunas</span>
+                        `}
                     </div>
 
                     <div
