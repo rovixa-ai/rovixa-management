@@ -278,6 +278,7 @@ Object.assign(LaporanPembelian, {
                                 Number(
                                     payment.terhutang ??
                                     payment.hutang ??
+                                    payment.kembalian ??
                                     0
                                 ) || 0
 
