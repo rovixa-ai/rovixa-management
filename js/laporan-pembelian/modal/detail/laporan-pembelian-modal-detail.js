@@ -361,8 +361,15 @@ openPaymentForm() {
     overlay.className =
         "pembelian-debt-payment-overlay";
 
+    const todayDate =
+        new Date();
+
     const today =
-        new Date().toISOString().slice(0, 10);
+        todayDate.getFullYear() +
+        "-" +
+        String(todayDate.getMonth() + 1).padStart(2, "0") +
+        "-" +
+        String(todayDate.getDate()).padStart(2, "0");
 
     overlay.innerHTML = `
 
@@ -751,7 +758,17 @@ async submitDebtPayment(modal) {
             typeof LaporanPembelian !== "undefined" &&
             typeof LaporanPembelian.filter === "function"
         ) {
-            await LaporanPembelian.filter();
+
+            try {
+                await LaporanPembelian.filter();
+            }
+            catch (reportError) {
+                console.warn(
+                    "Laporan belum berhasil diperbarui setelah pembayaran:",
+                    reportError
+                );
+            }
+
         }
 
         if (refreshed) {
