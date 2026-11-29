@@ -5,6 +5,7 @@ items: [],
 payments: [],
 history: [],
 processingPayment: false,
+pendingPaymentRequestId: null,
 
 
 /* ======================================
@@ -482,7 +483,11 @@ openPaymentForm() {
 },
 
 
-closePaymentForm() {
+closePaymentForm(resetRequest = true) {
+
+    if (resetRequest) {
+        this.pendingPaymentRequestId = null;
+    }
 
     const overlay =
         document.getElementById(
@@ -595,11 +600,14 @@ async submitDebtPayment(modal) {
 
     try {
 
-        const requestId =
-            "HUTANG-" +
-            Date.now() +
-            "-" +
-            Math.random().toString(36).slice(2, 10);
+        this.pendingPaymentRequestId =
+            this.pendingPaymentRequestId ||
+            (
+                "HUTANG-" +
+                Date.now() +
+                "-" +
+                Math.random().toString(36).slice(2, 10)
+            );
 
         const response =
             await API.payPembelianDebt({
@@ -615,7 +623,7 @@ async submitDebtPayment(modal) {
                     String(this.data.id),
 
                 requestId:
-                    requestId,
+                    this.pendingPaymentRequestId,
 
                 nominal:
                     amount,
@@ -649,7 +657,8 @@ async submitDebtPayment(modal) {
 
         }
 
-        this.closePaymentForm();
+        this.closePaymentForm(false);
+        this.pendingPaymentRequestId = null;
 
         let refreshed = false;
 
@@ -886,6 +895,9 @@ close() {
 
     this.processingPayment =
         false;
+
+    this.pendingPaymentRequestId =
+        null;
 
     this.closePaymentForm();
 
