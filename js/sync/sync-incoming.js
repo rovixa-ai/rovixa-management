@@ -241,7 +241,7 @@ const IncomingSync = {
     async backfillPembelianHutang(database) {
 
         const markerKey =
-            "pembelianHutangBackfill_v2_" +
+            "pembelianHutangBackfill_v3_" +
             String(database.year);
 
         try {
@@ -256,38 +256,12 @@ const IncomingSync = {
                 return;
             }
 
-            const localPayments =
-                await DB.getAll(
-                    "pembayaranPembelian"
-                ) || [];
-
-            const needsBackfill =
-                localPayments.some(
-                    payment =>
-                        !Object.prototype.hasOwnProperty.call(
-                            payment || {},
-                            "hutang"
-                        ) ||
-                        (
-                            Number(payment?.hutang) === 0 &&
-                            Number(payment?.kembalian) > 0
-                        )
-                );
-
-            if (!needsBackfill) {
-
-                await DB.put(
-                    "config",
-                    {
-                        key: markerKey,
-                        value: new Date().toISOString()
-                    }
-                );
-
-                return;
-
-            }
-
+            /*
+             * Ambil ulang seluruh pembayaran dari server.
+             * Data lokal lama mungkin sudah memiliki hutang: 0,
+             * sehingga pemeriksaan field lokal tidak dapat
+             * memastikan nilainya benar.
+             */
             const response =
                 await API.getDownloadPembelian(
                     database
@@ -295,17 +269,16 @@ const IncomingSync = {
 
             if (
                 !response ||
-                response.success !== true
+                response.success !== true ||
+                !Array.isArray(
+                    response.data?.pembayaranPembelian
+                )
             ) {
                 return;
             }
 
             const serverPayments =
-                Array.isArray(
-                    response.data?.pembayaranPembelian
-                )
-                    ? response.data.pembayaranPembelian
-                    : [];
+                response.data.pembayaranPembelian;
 
             const paymentRows =
                 serverPayments
@@ -1549,7 +1522,11 @@ async applyStokAdjustmentChanges(data) {
             String(pembayaran.metode || ""),
             Number(pembayaran.nominal || 0),
             Number(pembayaran.kembalian || 0),
-            Number(pembayaran.hutang ?? pembayaran.kembalian ?? 0)
+            Number(
+                pembayaran.terhutang ??
+                pembayaran.hutang ??
+                0
+            )
 
         ]);
 
@@ -1570,7 +1547,9 @@ async applyStokAdjustmentChanges(data) {
             kembalian: pembayaran.kembalian,
             hutang:
                 Number(
-                    pembayaran.hutang ?? pembayaran.kembalian ?? 0
+                    pembayaran.terhutang ??
+                    pembayaran.hutang ??
+                    0
                 ) || 0
 
         };
