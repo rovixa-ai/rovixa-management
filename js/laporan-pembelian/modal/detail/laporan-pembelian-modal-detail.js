@@ -797,6 +797,7 @@ async submitDebtPayment(modal) {
 
         }
 
+    }
     catch (error) {
 
         Dialog.error(
