@@ -463,6 +463,24 @@ getSyncChanges(since, database) {
 
 
     /* ==================================
+       PEMBAYARAN HUTANG PEMBELIAN
+    ================================== */
+
+    payPembelianDebt(data) {
+
+        return this.post({
+
+            action:
+                "payPembelianDebt",
+
+            ...data
+
+        });
+
+    },
+
+
+    /* ==================================
        EXPENSE DATABASE
     ================================== */
 
