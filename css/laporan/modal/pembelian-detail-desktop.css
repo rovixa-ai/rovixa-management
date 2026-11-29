@@ -271,7 +271,7 @@
 
 .pembelian-detail-modal-info {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
 
     gap: 12px;
 
@@ -961,5 +961,229 @@
     .pembelian-detail-modal-table td,
     .pembelian-detail-modal-footer-button {
         transition: none !important;
+    }
+}
+
+
+/* =========================================================
+   PEMBAYARAN HUTANG
+========================================================= */
+
+.pembelian-detail-modal-pay-debt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 12px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #059669, #047857);
+    border: 1px solid #047857;
+    border-radius: 8px;
+    font: 800 10px/1.3 inherit;
+    cursor: pointer;
+}
+
+.pembelian-detail-modal-pay-debt:hover {
+    background: #065f46;
+}
+
+.pembelian-detail-modal-debt-paid {
+    color: #047857 !important;
+    font-weight: 850 !important;
+}
+
+.pembelian-detail-modal-history-section {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.pembelian-debt-payment-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.pembelian-debt-payment-dialog {
+    width: min(100%, 460px);
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #dcefe4;
+    border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+}
+
+.pembelian-debt-payment-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px;
+    border-bottom: 1px solid #e5eee8;
+}
+
+.pembelian-debt-payment-header h3 {
+    margin: 0;
+    color: #173b2c;
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.pembelian-debt-payment-header p {
+    margin: 5px 0 0;
+    color: #728178;
+    font-size: 11px;
+}
+
+.pembelian-debt-payment-close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    color: #52645a;
+    background: #f1f6f3;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+#pembelian-debt-payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px 22px 22px;
+}
+
+.pembelian-debt-payment-balance {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px 16px;
+    background: #effbf4;
+    border: 1px solid #ccebd8;
+    border-radius: 12px;
+}
+
+.pembelian-debt-payment-balance span {
+    color: #648071;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.pembelian-debt-payment-balance strong {
+    color: #047857;
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.pembelian-debt-payment-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.pembelian-debt-payment-field label {
+    color: #42564b;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.pembelian-debt-payment-field input,
+.pembelian-debt-payment-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    color: #1f3328;
+    background: #ffffff;
+    border: 1px solid #d6e4db;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 12px;
+    outline: none;
+}
+
+.pembelian-debt-payment-field textarea {
+    min-height: 68px;
+    resize: vertical;
+}
+
+.pembelian-debt-payment-field input:focus,
+.pembelian-debt-payment-field textarea:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+.pembelian-debt-payment-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    padding-top: 5px;
+}
+
+.pembelian-debt-payment-actions button {
+    min-height: 40px;
+    padding: 0 15px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.pembelian-debt-payment-cancel {
+    color: #52645a;
+    background: #f1f5f3;
+    border: 1px solid #dce7e0;
+}
+
+.pembelian-debt-payment-submit {
+    color: #ffffff;
+    background: #059669;
+    border: 1px solid #047857;
+}
+
+.pembelian-debt-payment-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (max-width: 768px) {
+    .pembelian-detail-modal-pay-debt {
+        min-height: 27px;
+        padding: 0 9px;
+        font-size: 9px;
+    }
+
+    .pembelian-detail-modal-history-section {
+        margin-bottom: 9px;
+    }
+
+    .pembelian-debt-payment-overlay {
+        padding: 10px;
+    }
+
+    .pembelian-debt-payment-dialog {
+        width: 100%;
+        max-height: calc(100dvh - 20px);
+        border-radius: 14px;
+    }
+
+    .pembelian-debt-payment-header {
+        padding: 15px;
+    }
+
+    #pembelian-debt-payment-form {
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .pembelian-debt-payment-actions button {
+        min-height: 38px;
+        padding: 0 12px;
     }
 }
