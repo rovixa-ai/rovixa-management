@@ -624,7 +624,10 @@ const PembelianLaporanModal = {
 
                             hutang:
                                 Number(
-                                    payment.hutang
+                                    payment.terhutang ??
+                                    payment.hutang ??
+                                    payment.kembalian ??
+                                    0
                                 ) || 0
 
                         });
