@@ -667,83 +667,96 @@ async submitDebtPayment(modal) {
         this.closePaymentForm(false);
         this.pendingPaymentRequestId = null;
 
+        const serverRemainingDebt =
+            Number(response.sisaHutang);
+
+        if (
+            Number.isFinite(serverRemainingDebt) &&
+            serverRemainingDebt >= 0
+        ) {
+            this.data.hutang = serverRemainingDebt;
+        }
+
         let refreshed = false;
 
         try {
 
-            const download =
-                await API.getDownloadPembelian(database);
+            /*
+             * Gunakan Incoming Sync karena backend mengirim
+             * RiwayatPembayaranHutang melalui syncChanges.
+             * Tidak bergantung pada downloadPembelian yang
+             * belum tentu menyertakan data riwayat.
+             */
 
-            if (
-                download?.success === true &&
-                download.data
-            ) {
+            await IncomingSync.process();
 
-                const paymentRows =
-                    Array.isArray(download.data.pembayaranPembelian)
-                        ? download.data.pembayaranPembelian
-                        : [];
+            const [
+                localPayments,
+                localHistory
+            ] = await Promise.all([
 
-                const historyRows =
-                    Array.isArray(download.data.riwayatPembayaranHutang)
-                        ? download.data.riwayatPembayaranHutang
-                        : [];
+                DB.getAll("pembayaranPembelian"),
 
-                await DB.bulkPut(
-                    "pembayaranPembelian",
-                    paymentRows.filter(row => row && row.id)
+                DB.getAll("riwayatPembayaranHutang")
+
+            ]);
+
+            this.payments =
+                (localPayments || []).filter(payment =>
+                    String(payment.id || "").trim() ===
+                    String(this.data.id || "").trim()
                 );
 
-                if (Array.isArray(download.data.riwayatPembayaranHutang)) {
+            this.history =
+                (localHistory || []).filter(item =>
+                    String(
+                        item.pembelianId ||
+                        item.purchaseId ||
+                        item.idPembelian ||
+                        ""
+                    ).trim() ===
+                    String(this.data.id || "").trim()
+                );
 
-                    await DB.replaceAll(
-                        "riwayatPembayaranHutang",
-                        historyRows.filter(row => row && row.id)
-                    );
+            this.data.payments =
+                this.payments;
 
-                }
+            const localDebt =
+                this.payments.reduce(
+                    (total, payment) =>
+                        total + (
+                            Number(
+                                payment.terhutang ??
+                                payment.hutang ??
+                                0
+                            ) || 0
+                        ),
+                    0
+                );
 
-                this.payments =
-                    paymentRows.filter(payment =>
-                        String(payment.id || "") === String(this.data.id)
-                    );
+            const historySynced =
+                this.history.some(item =>
+                    String(item.id || "") ===
+                    String(response.historyId || "")
+                );
 
-                this.history =
-                    historyRows.filter(item =>
-                        String(
-                            item.pembelianId ||
-                            item.purchaseId ||
-                            item.idPembelian ||
-                            ""
-                        ) === String(this.data.id)
-                    );
+            const debtSynced =
+                Number.isFinite(serverRemainingDebt) &&
+                Math.abs(localDebt - serverRemainingDebt) < 0.01;
 
-                this.data.payments =
-                    this.payments;
+            refreshed =
+                historySynced &&
+                debtSynced;
 
-                this.data.hutang =
-                    this.payments.reduce(
-                        (total, payment) =>
-                            total + (
-                                Number(
-                                    payment.terhutang ??
-                                    payment.hutang ??
-                                    payment.kembalian ??
-                                    0
-                                ) || 0
-                            ),
-                        0
-                    );
-
-                refreshed = true;
-
+            if (debtSynced) {
+                this.data.hutang = localDebt;
             }
 
         }
         catch (refreshError) {
 
             console.warn(
-                "Pembayaran tersimpan, tetapi penyegaran data lokal gagal:",
+                "Pembayaran tersimpan, tetapi sinkronisasi lokal belum selesai:",
                 refreshError
             );
 
@@ -754,39 +767,36 @@ async submitDebtPayment(modal) {
                 PembelianDetailModalRender.render();
         }
 
-        if (
-            typeof LaporanPembelian !== "undefined" &&
-            typeof LaporanPembelian.filter === "function"
-        ) {
-
-            try {
-                await LaporanPembelian.filter();
-            }
-            catch (reportError) {
-                console.warn(
-                    "Laporan belum berhasil diperbarui setelah pembayaran:",
-                    reportError
-                );
-            }
-
-        }
-
         if (refreshed) {
 
+            if (
+                typeof LaporanPembelian !== "undefined" &&
+                typeof LaporanPembelian.filter === "function"
+            ) {
+                try {
+                    await LaporanPembelian.filter();
+                }
+                catch (reportError) {
+                    console.warn(
+                        "Laporan belum berhasil diperbarui setelah pembayaran:",
+                        reportError
+                    );
+                }
+            }
+
             Dialog.success(
-                "Pembayaran hutang berhasil disimpan."
+                "Pembayaran hutang berhasil disimpan dan disinkronkan."
             );
 
         }
         else {
 
             Dialog.error(
-                "Pembayaran berhasil dikirim ke server, tetapi data lokal belum berhasil diperbarui. Jangan kirim pembayaran yang sama lagi; lakukan sinkronisasi data."
+                "Pembayaran sudah tersimpan di server. Sinkronisasi data lokal belum selesai. Jangan kirim pembayaran yang sama lagi."
             );
 
         }
 
-    }
     catch (error) {
 
         Dialog.error(
