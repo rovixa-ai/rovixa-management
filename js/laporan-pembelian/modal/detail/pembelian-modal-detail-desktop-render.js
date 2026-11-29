@@ -134,12 +134,7 @@ const PembelianDetailModalDesktopRender = {
 
                     </div>
 
-                    <div class="pembelian-detail-modal-hutang-info">
-                        <span>Ringkasan Hutang</span>
-                        <strong>${modal.money(modal.data?.hutang || 0)}</strong>
-                    </div>
-
-                </div>
+</div>
 
 
                 <div
