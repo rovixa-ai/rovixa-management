@@ -4,7 +4,7 @@ const DB = {
         "RovixaManagementDB",
 
     version:
-        14,
+        15,
 
 
     instance:
@@ -101,25 +101,20 @@ const DB = {
                         ======================================*/
 
                         if (
-                            database.objectStoreNames.contains(
+                            !database.objectStoreNames.contains(
                                 "detailPembelian"
                             )
                         ) {
 
-                            database.deleteObjectStore(
-                                "detailPembelian"
+                            database.createObjectStore(
+                                "detailPembelian",
+                                {
+                                    autoIncrement:
+                                        true
+                                }
                             );
 
                         }
-
-
-                        database.createObjectStore(
-                            "detailPembelian",
-                            {
-                                autoIncrement:
-                                    true
-                            }
-                        );
 
 
                         /*======================================
@@ -148,25 +143,20 @@ const DB = {
                         ======================================*/
 
                         if (
-                            database.objectStoreNames.contains(
+                            !database.objectStoreNames.contains(
                                 "detailPenjualan"
                             )
                         ) {
 
-                            database.deleteObjectStore(
-                                "detailPenjualan"
+                            database.createObjectStore(
+                                "detailPenjualan",
+                                {
+                                    autoIncrement:
+                                        true
+                                }
                             );
 
                         }
-
-
-                        database.createObjectStore(
-                            "detailPenjualan",
-                            {
-                                autoIncrement:
-                                    true
-                            }
-                        );
 
 
                         /*======================================
@@ -174,25 +164,20 @@ const DB = {
                         ======================================*/
 
                         if (
-                            database.objectStoreNames.contains(
+                            !database.objectStoreNames.contains(
                                 "pembayaranPenjualan"
                             )
                         ) {
 
-                            database.deleteObjectStore(
-                                "pembayaranPenjualan"
+                            database.createObjectStore(
+                                "pembayaranPenjualan",
+                                {
+                                    autoIncrement:
+                                        true
+                                }
                             );
 
                         }
-
-
-                        database.createObjectStore(
-                            "pembayaranPenjualan",
-                            {
-                                autoIncrement:
-                                    true
-                            }
-                        );
 
 
                         /*======================================
@@ -200,13 +185,116 @@ const DB = {
                         ======================================*/
 
                         if (
-                            !database.objectStoreNames.contains(
+                            database.objectStoreNames.contains(
                                 "pembayaranPembelian"
                             )
                         ) {
 
+                            const paymentStore =
+                                event.target.transaction.objectStore(
+                                    "pembayaranPembelian"
+                                );
+
+                            if (
+                                paymentStore.keyPath === "id"
+                            ) {
+
+                                const legacyPayments = [];
+
+                                const paymentCursor =
+                                    paymentStore.openCursor();
+
+                                paymentCursor.onsuccess = () => {
+
+                                    const cursor =
+                                        paymentCursor.result;
+
+                                    if (cursor) {
+
+                                        legacyPayments.push(
+                                            cursor.value
+                                        );
+
+                                        cursor.continue();
+
+                                        return;
+
+                                    }
+
+                                    database.deleteObjectStore(
+                                        "pembayaranPembelian"
+                                    );
+
+                                    const migratedStore =
+                                        database.createObjectStore(
+                                            "pembayaranPembelian",
+                                            {
+                                                keyPath: "localId"
+                                            }
+                                        );
+
+                                    const duplicateCounts = new Map();
+
+                                    legacyPayments.forEach(payment => {
+
+                                        const purchaseId =
+                                            String(payment.id || "").trim();
+
+                                        const method =
+                                            String(payment.metode || "TANPA_METODE").trim();
+
+                                        const baseId =
+                                            purchaseId + "::" + method;
+
+                                        const count =
+                                            duplicateCounts.get(baseId) || 0;
+
+                                        duplicateCounts.set(
+                                            baseId,
+                                            count + 1
+                                        );
+
+                                        migratedStore.put({
+                                            ...payment,
+                                            localId:
+                                                count === 0
+                                                    ? baseId
+                                                    : baseId + "::" + count
+                                        });
+
+                                    });
+
+                                };
+
+                            }
+
+                        }
+
+                        else {
+
                             database.createObjectStore(
                                 "pembayaranPembelian",
+                                {
+                                    keyPath:
+                                        "localId"
+                                }
+                            );
+
+                        }
+
+
+                        /*======================================
+                        RIWAYAT PEMBAYARAN HUTANG
+                        ======================================*/
+
+                        if (
+                            !database.objectStoreNames.contains(
+                                "riwayatPembayaranHutang"
+                            )
+                        ) {
+
+                            database.createObjectStore(
+                                "riwayatPembayaranHutang",
                                 {
                                     keyPath:
                                         "id"
@@ -361,6 +449,84 @@ const DB = {
     },
 
 
+    preparePaymentRecord(data, duplicateIndex = 0) {
+
+        if (
+            !data ||
+            typeof data !== "object" ||
+            Array.isArray(data)
+        ) {
+
+            return data;
+
+        }
+
+        const payment = {
+            ...data
+        };
+
+        if (
+            !payment.localId &&
+            payment.id !== undefined &&
+            payment.id !== null
+        ) {
+
+            const baseId =
+                String(payment.id).trim() +
+                "::" +
+                String(payment.metode || "TANPA_METODE").trim();
+
+            payment.localId =
+                duplicateIndex > 0
+                    ? baseId + "::" + duplicateIndex
+                    : baseId;
+
+        }
+
+        return payment;
+
+    },
+
+
+    preparePaymentList(dataList) {
+
+        const duplicateCounts = new Map();
+
+        return dataList.map(data => {
+
+            if (
+                !data ||
+                typeof data !== "object" ||
+                Array.isArray(data)
+            ) {
+
+                return data;
+
+            }
+
+            const baseId =
+                String(data.id || "").trim() +
+                "::" +
+                String(data.metode || "TANPA_METODE").trim();
+
+            const count =
+                duplicateCounts.get(baseId) || 0;
+
+            duplicateCounts.set(
+                baseId,
+                count + 1
+            );
+
+            return this.preparePaymentRecord(
+                data,
+                count
+            );
+
+        });
+
+    },
+
+
     getStore(
         storeName,
         mode = "readonly"
@@ -409,7 +575,9 @@ const DB = {
 
                 const request =
                     store.put(
-                        data
+                        storeName === "pembayaranPembelian"
+                            ? this.preparePaymentRecord(data)
+                            : data
                     );
 
 
@@ -458,7 +626,9 @@ const DB = {
 
                 const request =
                     store.add(
-                        data
+                        storeName === "pembayaranPembelian"
+                            ? this.preparePaymentRecord(data)
+                            : data
                     );
 
 
@@ -717,7 +887,12 @@ bulkPut(
                 );
             };
 
-            for (const data of dataList) {
+            const preparedData =
+                storeName === "pembayaranPembelian"
+                    ? this.preparePaymentList(dataList)
+                    : dataList;
+
+            for (const data of preparedData) {
 
                 const request =
                     store.put(data);
@@ -778,7 +953,12 @@ bulkAdd(
                 );
             };
 
-            for (const data of dataList) {
+            const preparedData =
+                storeName === "pembayaranPembelian"
+                    ? this.preparePaymentList(dataList)
+                    : dataList;
+
+            for (const data of preparedData) {
 
                 const request =
                     store.add(data);
@@ -804,6 +984,19 @@ bulkAdd(
             storeName
         );
 
+
+        if (
+            storeName === "pembayaranPembelian"
+        ) {
+
+            await this.bulkPut(
+                storeName,
+                dataList
+            );
+
+            return;
+
+        }
 
         for (
             const data of dataList
