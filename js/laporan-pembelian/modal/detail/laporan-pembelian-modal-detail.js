@@ -472,7 +472,14 @@ openPaymentForm() {
 
     overlay.addEventListener("click", event => {
 
-        if (event.target === overlay) {
+        const cancelButton =
+            event.target.closest(
+                '[data-action="cancel-debt-payment"]'
+            );
+
+        if (cancelButton || event.target === overlay) {
+            event.preventDefault();
+            event.stopPropagation();
             this.closePaymentForm();
         }
 
