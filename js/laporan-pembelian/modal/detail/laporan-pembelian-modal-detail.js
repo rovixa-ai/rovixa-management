@@ -478,6 +478,24 @@ openPaymentForm() {
 
     });
 
+    overlay.addEventListener("submit", event => {
+
+        if (
+            event.target.id !==
+            "pembelian-debt-payment-form"
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        this.submitDebtPayment(
+            document.getElementById("pembelian-detail-modal")
+        );
+
+    });
+
     document.body.appendChild(overlay);
 
     const amountInput =
