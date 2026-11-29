@@ -303,6 +303,21 @@ const IncomingSync = {
 
             }
 
+            if (
+                Array.isArray(
+                    response.data.riwayatPembayaranHutang
+                )
+            ) {
+
+                await DB.replaceAll(
+                    "riwayatPembayaranHutang",
+                    response.data.riwayatPembayaranHutang.filter(
+                        row => row && row.id
+                    )
+                );
+
+            }
+
             await DB.put(
                 "config",
                 {
@@ -893,10 +908,21 @@ const IncomingSync = {
         const hasPembayaran =
             data.pembayaranPembelian.length > 0;
 
+        const riwayatRows =
+            Array.isArray(data.riwayatPembayaranHutang)
+                ? data.riwayatPembayaranHutang.filter(
+                    row => row && row.id
+                )
+                : [];
+
+        const hasRiwayat =
+            riwayatRows.length > 0;
+
         if (
             !hasPembelian &&
             !hasDetail &&
-            !hasPembayaran
+            !hasPembayaran &&
+            !hasRiwayat
         ) {
             return;
         }
@@ -1066,6 +1092,17 @@ const IncomingSync = {
                 );
 
             }
+
+        }
+
+        if (hasRiwayat) {
+
+            tasks.push(
+                DB.bulkPut(
+                    "riwayatPembayaranHutang",
+                    riwayatRows
+                )
+            );
 
         }
 
@@ -1543,12 +1580,19 @@ async applyStokAdjustmentChanges(data) {
 
             id: pembayaran.id,
             metode: pembayaran.metode,
-            nominal: pembayaran.nominal,
-            kembalian: pembayaran.kembalian,
+            nominal: Number(pembayaran.nominal) || 0,
+            terhutang:
+                Number(
+                    pembayaran.terhutang ??
+                    pembayaran.hutang ??
+                    pembayaran.kembalian ??
+                    0
+                ) || 0,
             hutang:
                 Number(
                     pembayaran.terhutang ??
                     pembayaran.hutang ??
+                    pembayaran.kembalian ??
                     0
                 ) || 0
 
