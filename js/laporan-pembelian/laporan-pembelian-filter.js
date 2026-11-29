@@ -276,10 +276,9 @@ Object.assign(LaporanPembelian, {
 
                             hutang:
                                 Number(
-                                    payment.kembalian
-                                ) ||
-                                Number(
-                                    payment.hutang
+                                    payment.terhutang ??
+                                    payment.hutang ??
+                                    0
                                 ) || 0
 
                         });
