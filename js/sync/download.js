@@ -43,6 +43,7 @@ const Download = {
                 "detailPenjualan",
                 "pembayaranPenjualan",
                 "pembayaranPembelian",
+                "riwayatPembayaranHutang",
                 "stokAdjustment",
                 "expense",
                 "syncQueue",
@@ -71,7 +72,8 @@ const Download = {
                 penjualan: "id",
                 detailPenjualan: null,
                 pembayaranPenjualan: null,
-                pembayaranPembelian: "id",
+                pembayaranPembelian: "localId",
+                riwayatPembayaranHutang: "id",
                 stokAdjustment: "id",
                 expense: "id",
                 syncQueue: "id",
@@ -748,6 +750,14 @@ const Download = {
                     : [];
 
 
+            const riwayatPembayaranHutang =
+                Array.isArray(
+                    pembelianData.riwayatPembayaranHutang
+                )
+                    ? pembelianData.riwayatPembayaranHutang
+                    : null;
+
+
             await DB.replaceAll(
                 "pembelian",
                 pembelian
@@ -764,6 +774,18 @@ const Download = {
                 "pembayaranPembelian",
                 pembayaranPembelian
             );
+
+
+            if (
+                Array.isArray(riwayatPembayaranHutang)
+            ) {
+
+                await DB.replaceAll(
+                    "riwayatPembayaranHutang",
+                    riwayatPembayaranHutang
+                );
+
+            }
 
 
             
